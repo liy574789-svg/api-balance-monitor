@@ -99,7 +99,13 @@ def check_kimi():
 
 
 def check_qwen():
-    code, out = run(["bl", "benefit", "free-tier", "--output", "json"])
+    # Prefer a persistent bl install (e.g. ~/.npm-global/bin/bl): a global
+    # npm install outside $HOME can vanish when the machine is rebuilt,
+    # while the Bailian OAuth login in ~/.bailian survives. Fall back to
+    # whatever `bl` is on PATH.
+    home_bl = os.path.expanduser("~/.npm-global/bin/bl")
+    bl_cmd = home_bl if os.path.exists(home_bl) else "bl"
+    code, out = run([bl_cmd, "benefit", "free-tier", "--output", "json"])
     m = re.search(r"\{.*\}", out, re.S)
     data = None
     if m:
